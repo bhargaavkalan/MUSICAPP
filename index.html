@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="classic-white">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#e6e8ec">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>iPod Classic</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/jsmediatags@3.9.7/dist/jsmediatags.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Skeuomorphic iPod Classic -->
+    <main class="ipod-device" role="application" aria-label="iPod Classic Music Player">
+      <div class="ipod-screen-bezel">
+        <div class="ipod-screen" id="ipodScreen">
+          <!-- Status Bar -->
+          <header class="status-bar">
+            <div class="status-title-wrap">
+              <span class="status-title" id="statusTitle">iPod</span>
+            </div>
+            <div class="status-icons">
+              <span class="status-play-icon" id="statusPlayIcon" aria-hidden="true"></span>
+              <span class="battery-icon" aria-label="Battery full">
+                <span class="battery-fill"></span>
+              </span>
+            </div>
+          </header>
+
+          <!-- Screen Viewport (sliding views) -->
+          <div class="screen-viewport" id="screenViewport"></div>
+
+          <!-- Non-blocking error/status toast -->
+          <div class="screen-toast" id="screenToast" role="status" aria-live="polite" hidden></div>
+        </div>
+      </div>
+
+      <!-- Click Wheel -->
+      <div class="wheel-area">
+        <div class="click-wheel" id="clickWheel" role="group" aria-label="iPod Click Wheel">
+          <button type="button" class="wheel-btn wheel-menu" id="btnMenu" aria-label="Menu">MENU</button>
+          <button type="button" class="wheel-btn wheel-next" id="btnNext" aria-label="Next track or hold to fast forward">⏭</button>
+          <button type="button" class="wheel-btn wheel-prev" id="btnPrev" aria-label="Previous track or hold to rewind">⏮</button>
+          <button type="button" class="wheel-btn wheel-play" id="btnPlay" aria-label="Play or Pause">⏯</button>
+          <button type="button" class="wheel-center" id="btnCenter" aria-label="Select (hold to toggle favorite)"></button>
+        </div>
+        <div class="wheel-actions" role="group" aria-label="Playback actions">
+          <button type="button" class="wheel-action-btn" id="waShuffle" aria-label="Toggle Shuffle">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+          <button type="button" class="wheel-action-btn" id="waLoop" aria-label="Cycle Loop">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+          <button type="button" class="wheel-action-btn" id="waFav" aria-label="Toggle Favorite">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+          <button type="button" class="wheel-action-btn" id="waAddPlaylist" aria-label="Add to Playlist">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Desktop Side Library Panel -->
+    <aside class="desktop-library" id="desktopLibrary" aria-label="Music Library">
+      <div class="library-header">
+        <h2>Library</h2>
+        <span class="library-count" id="libraryCount">0 songs</span>
+      </div>
+      <div class="library-search-wrap">
+        <input type="search" id="desktopSearchInput" class="library-search" placeholder="Filter songs, artists..." aria-label="Filter library">
+      </div>
+      <ul class="library-list" id="desktopLibraryList" role="listbox" aria-label="All Songs"></ul>
+    </aside>
+  </div>
+
+  <!-- Create Playlist Modal -->
+  <div class="modal-backdrop" id="createPlaylistModal" role="dialog" aria-modal="true" aria-labelledby="createPlaylistTitle" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="cpCloseBtn" aria-label="Close">✕</button>
+      <h2 class="modal-title" id="createPlaylistTitle">Create playlist</h2>
+      <div class="modal-field">
+        <input type="text" id="cpInput" class="modal-input" placeholder=" " maxlength="50" autocomplete="off">
+        <label for="cpInput" class="modal-label">My Playlist #1</label>
+        <div class="modal-meta">
+          <span class="modal-error" id="cpError" role="alert" aria-live="polite"></span>
+          <span class="modal-counter" id="cpCounter">0/50</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn-cancel" id="cpCancelBtn">Cancel</button>
+        <button type="button" class="modal-btn-create" id="cpCreateBtn" disabled>Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add to Playlist Modal -->
+  <div class="modal-backdrop" id="addToPlaylistModal" role="dialog" aria-modal="true" aria-labelledby="addToPlaylistTitle" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="apCloseBtn" aria-label="Close">✕</button>
+      <h2 class="modal-title" id="addToPlaylistTitle">Add to playlist</h2>
+      <ul class="modal-playlist-list" id="apList"></ul>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn-cancel" id="apCancelBtn">Cancel</button>
+        <button type="button" class="modal-btn-create" id="apNewBtn">+ New playlist</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
