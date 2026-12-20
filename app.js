@@ -979,6 +979,7 @@
   }
 
   function encodeTrackUrl(filePath) {
+    if (/^https?:\/\//i.test(filePath)) return filePath;
     return filePath.split('/').map(encodeURIComponent).join('/');
   }
 
